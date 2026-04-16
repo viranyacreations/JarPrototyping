@@ -1,0 +1,46 @@
+{
+  "version": 1,
+  "author": "Anonymous maker",
+  "editor": "wokwi",
+  "parts": [
+    { "type": "board-esp32-devkit-c-v4", "id": "esp", "top": -76.8, "left": 43.24, "attrs": {} },
+    {
+      "type": "wokwi-lcd1602",
+      "id": "lcd1",
+      "top": -70.4,
+      "left": 188,
+      "attrs": { "pins": "i2c" }
+    },
+    {
+      "type": "wokwi-hx711",
+      "id": "hx711",
+      "top": 180,
+      "left": 140,
+      "attrs": {}
+    },
+    {
+      "type": "wokwi-loadcell",
+      "id": "loadcell",
+      "top": 340,
+      "left": 140,
+      "attrs": {}
+    }
+  ],
+  "connections": [
+    [ "esp:TX", "$serialMonitor:RX", "", [] ],
+    [ "esp:RX", "$serialMonitor:TX", "", [] ],
+    [ "lcd1:SDA", "esp:21", "green", [ "v-4.49", "h-28.8", "v23.89" ] ],
+    [ "lcd1:GND", "esp:GND.2", "black", [ "h-16.67", "v162.78" ] ],
+    [ "lcd1:VCC", "esp:3V3", "red", [ "h-9.6", "v-57.5", "h-134.55" ] ],
+    [ "lcd1:SCL", "esp:22", "purple", [ "h-19.2", "v-18.9" ] ],
+    [ "esp:3V3", "hx711:VCC", "red", [ "v0" ] ],
+    [ "esp:GND.1", "hx711:GND", "black", [ "h0" ] ],
+    [ "esp:27", "hx711:DT", "green", [ "v0" ] ],
+    [ "esp:26", "hx711:SCK", "blue", [ "v0" ] ],
+    [ "loadcell:RED", "hx711:E+", "red", [ "v0" ] ],
+    [ "loadcell:BLK", "hx711:E-", "black", [ "v0" ] ],
+    [ "loadcell:WHT", "hx711:A+", "white", [ "v0" ] ],
+    [ "loadcell:GRN", "hx711:A-", "green", [ "v0" ] ]
+  ],
+  "dependencies": {}
+}

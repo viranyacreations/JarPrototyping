@@ -1,0 +1,424 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SmartJar | Real-Time Monitor</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;800&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg-color: #0a0a0c;
+            --card-bg: #16161a;
+            --accent-primary: #00f2ff;
+            --accent-secondary: #007bff;
+            --text-main: #e0e0e0;
+            --text-muted: #88888e;
+            --danger: #ff4d4d;
+            --success: #00ff88;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Inter', sans-serif;
+        }
+
+        body {
+            background-color: var(--bg-color);
+            color: var(--text-main);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 2rem;
+            overflow-x: hidden;
+        }
+
+        header {
+            width: 100%;
+            max-width: 1000px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 3rem;
+        }
+
+        .logo {
+            font-size: 1.5rem;
+            font-weight: 800;
+            letter-spacing: -0.5px;
+            background: linear-gradient(135deg, var(--accent-primary), var(--accent-secondary));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .status-badge {
+            padding: 0.5rem 1rem;
+            border-radius: 20px;
+            font-size: 0.8rem;
+            font-weight: 600;
+            background: rgba(0, 242, 255, 0.1);
+            color: var(--accent-primary);
+            border: 1px solid rgba(0, 242, 255, 0.2);
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .status-dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background-color: var(--accent-primary);
+            box-shadow: 0 0 10px var(--accent-primary);
+            animation: pulse 2s infinite;
+        }
+
+        @keyframes pulse {
+            0% {
+                opacity: 1;
+                transform: scale(1);
+            }
+
+            50% {
+                opacity: 0.5;
+                transform: scale(1.2);
+            }
+
+            100% {
+                opacity: 1;
+                transform: scale(1);
+            }
+        }
+
+        main {
+            width: 100%;
+            max-width: 1000px;
+            display: grid;
+            grid-template-columns: 1fr 350px;
+            gap: 2rem;
+        }
+
+        .card {
+            background: var(--card-bg);
+            border-radius: 24px;
+            padding: 2rem;
+            border: 1px solid rgba(255, 255, 255, 0.05);
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.4);
+        }
+
+        .gauge-section {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+        }
+
+        .gauge-container {
+            position: relative;
+            width: 300px;
+            height: 300px;
+            margin: 2rem 0;
+        }
+
+        .gauge-svg {
+            width: 100%;
+            height: 100%;
+            transform: rotate(-90deg);
+        }
+
+        .gauge-bg {
+            fill: none;
+            stroke: rgba(255, 255, 255, 0.05);
+            stroke-width: 12;
+        }
+
+        .gauge-fill {
+            fill: none;
+            stroke: url(#gaugeGradient);
+            stroke-width: 12;
+            stroke-linecap: round;
+            stroke-dasharray: 754;
+            stroke-dashoffset: 754;
+            transition: stroke-dashoffset 0.8s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+
+        .gauge-content {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            text-align: center;
+        }
+
+        .weight-value {
+            font-size: 4rem;
+            font-weight: 800;
+            line-height: 1;
+        }
+
+        .weight-unit {
+            font-size: 1rem;
+            color: var(--text-muted);
+            font-weight: 400;
+        }
+
+        .side-panel {
+            display: flex;
+            flex-direction: column;
+            gap: 2rem;
+        }
+
+        .info-item {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 1rem;
+        }
+
+        .info-label {
+            color: var(--text-muted);
+            font-size: 0.9rem;
+        }
+
+        .info-value {
+            font-weight: 600;
+        }
+
+        .log-container {
+            flex: 1;
+            overflow-y: auto;
+            max-height: 300px;
+            padding-right: 0.5rem;
+        }
+
+        .log-item {
+            padding: 0.8rem 0;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+            font-size: 0.85rem;
+            animation: fadeIn 0.5s ease-out;
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(10px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .log-time {
+            color: var(--text-muted);
+            margin-right: 0.5rem;
+        }
+
+        .log-msg {
+            font-weight: 500;
+        }
+
+        .alert-active {
+            color: var(--danger);
+            animation: shake 0.5s cubic-bezier(.36, .07, .19, .97) both;
+        }
+
+        @keyframes shake {
+
+            10%,
+            90% {
+                transform: translate3d(-1px, 0, 0);
+            }
+
+            20%,
+            80% {
+                transform: translate3d(2px, 0, 0);
+            }
+
+            30%,
+            50%,
+            70% {
+                transform: translate3d(-4px, 0, 0);
+            }
+
+            40%,
+            60% {
+                transform: translate3d(4px, 0, 0);
+            }
+        }
+
+        ::-webkit-scrollbar {
+            width: 6px;
+        }
+
+        ::-webkit-scrollbar-track {
+            background: transparent;
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 10px;
+        }
+
+        @media (max-width: 800px) {
+            main {
+                grid-template-columns: 1fr;
+            }
+
+            .side-panel {
+                order: 2;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <header>
+        <div class="logo">SMARTJAR.LIVE</div>
+        <div class="status-badge">
+            <div class="status-dot"></div>
+            LIVE SIMULATION
+        </div>
+    </header>
+
+    <main>
+        <section class="card gauge-section">
+            <div class="gauge-container">
+                <svg class="gauge-svg" viewBox="0 0 260 260">
+                    <defs>
+                        <linearGradient id="gaugeGradient" x1="0%" y1="0%" x2="100%" y2="100%">
+                            <stop offset="0%" stop-color="var(--accent-primary)" />
+                            <stop offset="100%" stop-color="var(--accent-secondary)" />
+                        </linearGradient>
+                    </defs>
+                    <circle class="gauge-bg" cx="130" cy="130" r="120" />
+                    <circle id="gaugeFill" class="gauge-fill" cx="130" cy="130" r="120" />
+                </svg>
+                <div class="gauge-content">
+                    <div id="weightDisplay" class="weight-value">0.0</div>
+                    <div class="weight-unit">KG</div>
+                </div>
+            </div>
+            <p id="jarLabel" style="color: var(--text-muted); font-weight: 600;">Sugar Jar</p>
+        </section>
+
+        <section class="side-panel">
+            <div class="card">
+                <div class="info-item">
+                    <span class="info-label">Threshold</span>
+                    <span id="thresholdDisplay" class="info-value">0.250 kg</span>
+                </div>
+                <div class="info-item">
+                    <span class="info-label">Last Updated</span>
+                    <span id="lastUpdated" class="info-value">Never</span>
+                </div>
+                <div class="info-item">
+                    <span class="info-label">Alert Status</span>
+                    <span id="alertStatus" class="info-value" style="color: var(--success);">Normal</span>
+                </div>
+            </div>
+
+            <div class="card" style="flex: 1; display: flex; flex-direction: column;">
+                <h3
+                    style="font-size: 0.9rem; margin-bottom: 1rem; color: var(--text-muted); text-transform: uppercase; letter-spacing: 1px;">
+                    Recent Activity</h3>
+                <div id="logList" class="log-container">
+                    <div class="log-item" style="color: var(--text-muted);">Waiting for data...</div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <script src="/socket.io/socket.io.js"></script>
+    <script>
+        const socket = io({
+            reconnectionAttempts: 5,
+            timeout: 10000
+        });
+
+        socket.on('connect', () => {
+            console.log('✅ Connected to server');
+            document.querySelector('.status-badge').innerHTML = '<div class="status-dot"></div> CONNECTED';
+            document.querySelector('.status-badge').style.color = 'var(--success)';
+            document.querySelector('.status-dot').style.backgroundColor = 'var(--success)';
+        });
+
+        socket.on('connect_error', (err) => {
+            console.error('❌ Connection error:', err);
+            document.querySelector('.status-badge').innerHTML = '<div class="status-dot" style="background-color: var(--danger)"></div> DISCONNECTED';
+            document.querySelector('.status-badge').style.color = 'var(--danger)';
+        });
+
+        const weightDisplay = document.getElementById('weightDisplay');
+        const gaugeFill = document.getElementById('gaugeFill');
+        const lastUpdatedDisplay = document.getElementById('lastUpdated');
+        const logList = document.getElementById('logList');
+        const alertStatus = document.getElementById('alertStatus');
+        const thresholdDisplay = document.getElementById('thresholdDisplay');
+
+        const MAX_WEIGHT = 1000;
+        const CIRCUMFERENCE = 2 * Math.PI * 120;
+
+        function formatKg(weightGrams, decimals = 1) {
+            return (weightGrams / 1000).toFixed(decimals);
+        }
+
+        function updateGauge(weight) {
+            const percentage = Math.min(weight / MAX_WEIGHT, 1);
+            const offset = CIRCUMFERENCE - (percentage * CIRCUMFERENCE);
+            gaugeFill.style.strokeDashoffset = offset;
+            weightDisplay.innerText = formatKg(weight, 1);
+
+            if (weight < 250) {
+                document.documentElement.style.setProperty('--accent-primary', '#ff4d4d');
+                document.documentElement.style.setProperty('--accent-secondary', '#f21d1d');
+                alertStatus.innerText = 'LOW WEIGHT';
+                alertStatus.style.color = 'var(--danger)';
+            } else {
+                document.documentElement.style.setProperty('--accent-primary', '#00f2ff');
+                document.documentElement.style.setProperty('--accent-secondary', '#007bff');
+                alertStatus.innerText = 'OK';
+                alertStatus.style.color = 'var(--success)';
+            }
+        }
+
+        function addLog(type, data) {
+            const time = new Date().toLocaleTimeString([], { hour12: false, hour: '2-digit', minute: '2-digit', second: '2-digit' });
+            const item = document.createElement('div');
+            item.className = 'log-item';
+
+            if (logList.children[0] && logList.children[0].innerText === 'Waiting for data...') {
+                logList.innerHTML = '';
+            }
+
+            const msg = type === 'reading'
+                ? `Weight: ${formatKg(data.weight_grams, 1)} kg`
+                : `ALERT: LOW WEIGHT (${formatKg(data.weight_grams, 1)} kg)`;
+            item.innerHTML = `<span class="log-time">${time}</span><span class="log-msg ${type === 'alert' ? 'alert-active' : ''}">${msg}</span>`;
+
+            logList.prepend(item);
+            if (logList.children.length > 20) logList.lastChild.remove();
+        }
+
+        socket.on('reading', (data) => {
+            updateGauge(data.weight_grams);
+            thresholdDisplay.innerText = formatKg(data.threshold_grams, 3) + ' kg';
+            lastUpdatedDisplay.innerText = new Date().toLocaleTimeString();
+            addLog('reading', data);
+        });
+
+        socket.on('alert', (data) => {
+            addLog('alert', data);
+        });
+
+        updateGauge(0);
+    </script>
+</body>
+
+</html>
